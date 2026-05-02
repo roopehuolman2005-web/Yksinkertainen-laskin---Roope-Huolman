@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <title>Laskin</title>
+
+    <!-- jQuery ja jQuery UI -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        input { width: 60px; text-align: center; }
+        button { margin: 5px; }
+        #history { margin-top: 20px; padding: 10px; border: 1px solid #ccc; }
+    </style>
+
+    <script>
+        let historyList = [];
+
+        window.onload = function () {
+            // Generoi satunnaisluvut 1–10
+            document.getElementById("numA").value = Math.floor(Math.random() * 10) + 1;
+            document.getElementById("numB").value = Math.floor(Math.random() * 10) + 1;
+        };
+
+        function changeValue(id, amount) {
+            let field = document.getElementById(id);
+            let value = parseInt(field.value);
+
+            if (isNaN(value)) {
+                showError("Kentässä on virheellinen arvo.");
+                return;
+            }
+
+            value += amount;
+            field.value = value;
+        }
+
+        function calculate() {
+            let a = document.getElementById("numA").value;
+            let b = document.getElementById("numB").value;
+            let op = document.getElementById("operation").value;
+
+            // Validointi
+            if (!/^\d+$/.test(a) || !/^\d+$/.test(b)) {
+                showError("Syötä vain numeroita.");
+                return;
+            }
+
+            a = parseInt(a);
+            b = parseInt(b);
+
+            let result;
+
+            switch (op) {
+                case "+": result = a + b; break;
+                case "-": result = a - b; break;
+                case "*": result = a * b; break;
+                case "/":
+                    if (b === 0) {
+                        showError("Nollalla ei voi jakaa.");
+                        return;
+                    }
+                    result = a / b;
+                    break;
+            }
+
+            document.getElementById("result").innerText = "Tulos: " + result;
+
+            // Lisätehtävä: tallenna historiaan
+            let calcText = `${a} ${op} ${b} = ${result}`;
+            historyList.push(calcText);
+            updateHistory();
+        }
+
+        function updateHistory() {
+            let box = document.getElementById("history");
+            box.innerHTML = "<b>Laskuhistoria:</b><br>" + historyList.join("<br>");
+        }
+
+        function showError(msg) {
+            $("<div>" + msg + "</div>").dialog({
+                title: "Virhe",
+                modal: true,
+                buttons: { "OK": function () { $(this).dialog("close"); } }
+            });
+        }
+    </script>
+</head>
+
+<body>
+
+    <h2>Laskin</h2>
+
+    <div>
+        <input id="numA" type="text" pattern="\d+">
+        <button onclick="changeValue('numA', -1)">-</button>
+        <button onclick="changeValue('numA', 1)">+</button>
+    </div>
+
+    <br>
+
+    <div>
+        <input id="numB" type="text" pattern="\d+">
+        <button onclick="changeValue('numB', -1)">-</button>
+        <button onclick="changeValue('numB', 1)">+</button>
+    </div>
+
+    <br>
+
+    <label>Operaattori:</label>
+    <select id="operation">
+        <option value="+">+</option>
+        <option value="-">-</option>
+        <option value="*">*</option>
+        <option value="/">/</option>
+    </select>
+
+    <br><br>
+
+    <button onclick="calculate()">Laske</button>
+
+    <p id="result"></p>
+
+    <div id="history"></div>
+
+</body>
+</html>
